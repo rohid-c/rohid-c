@@ -1,33 +1,78 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f2027,50:203a43,100:2c5364&height=200&section=header&text=Rohid%20Stanikzai&fontSize=48&fontColor=ffffff&animation=fadeIn" width="100%" />
+<img src="assets/banner.svg" width="100%" alt="Rohid Stanikzai, aspiring DevOps Engineer" />
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=22&duration=3000&pause=800&color=36BCF7&center=true&vCenter=true&width=500&lines=Software+Engineering+Student;Web+Developer;Java+%7C+Python+%7C+C%2B%2B;Always+building+something" />
+[![GitHub](https://img.shields.io/badge/GitHub-rohid--c-111318?style=for-the-badge&logo=github&logoColor=00E5FF)](https://github.com/rohid-c)
 
 </div>
 
-## 👋 About Me
+<img src="assets/terminal.svg" width="100%" alt="Terminal: computer science student focused on DevOps, cloud and automation" />
 
-- 🎓 Computer Science & Software Engineering student
-- 💻 I build web apps, games and tools
-- 🏥 Currently working on a radiology center management system
-- 🌍 I enjoy building apps with Dari/Pashto (RTL) support
+## `01` About
 
-## 🛠️ Tech Stack
+I'm **Rohid Stanikzai**, a Computer Science student in Afghanistan working towards DevOps and Cloud Engineering. I build software, and I'm learning what it takes to ship and run it reliably: Linux, networking, Git, Docker, CI/CD and automation.
 
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=html,css,js,java,py,cpp,php,mysql,git,github&perline=5" />
-</p>
+<img src="assets/divider.svg" width="100%" alt="" />
 
-## 🚀 Featured Projects
+## `02` Tech Stack
 
-| Project | Description |
+**Operating systems**<br>
+<img src="https://skillicons.dev/icons?i=linux,ubuntu,windows&theme=dark" height="44" alt="Linux, Ubuntu, Windows" />
+
+**DevOps & infrastructure** <sub>(learning)</sub><br>
+<img src="https://skillicons.dev/icons?i=docker,git,github,githubactions&theme=dark" height="44" alt="Docker, Git, GitHub, GitHub Actions, CI/CD" />
+
+**Programming**<br>
+<img src="https://skillicons.dev/icons?i=py,java,js,php,cpp,html,css&theme=dark" height="44" alt="Python, Java, JavaScript, PHP, C++, HTML, CSS" />
+
+**Databases**<br>
+<img src="https://skillicons.dev/icons?i=mysql&theme=dark" height="44" alt="MySQL" /> `SQL Server`
+
+**Cloud & networking** <sub>(learning)</sub><br>
+`Cloud infrastructure` `Networking` `Automation`
+
+<img src="assets/divider.svg" width="100%" alt="" />
+
+## `03` Infrastructure Workflow
+
+<img src="assets/pipeline.svg" width="100%" alt="Code, Git, CI/CD, Docker, Deployment, Monitoring" />
+
+`Linux administration` `Containerization` `CI/CD pipelines` `Infrastructure automation` `Cloud computing` `Networking` `Monitoring & troubleshooting`
+
+<img src="assets/divider.svg" width="100%" alt="" />
+
+## `04` Projects
+
+### [java_projects](https://github.com/rohid-c/java_projects)
+Home for my Java coursework and experiments (JavaFX, MySQL). Projects are being added.
+
+| Also built | What it is |
 |---|---|
-| 🎮 **Nebula Striker** | Space shooter game |
-| 🎹 **Grand Piano** | Synthesizer with Web Audio API |
-| ⌨️ **TypeMaster Pro** | Typing practice with Dari/Pashto support |
-| 🗄️ **QueryDeck** | In-browser SQL workbench (WebAssembly) |
-| 💬 **Peivand** | Peer-to-peer messenger with WebRTC |
-| 🌦️ **Rasadkhaneh** | Weather dashboard + Telegram bot |
+| **Radiology center management system** | Clinic management software, in progress |
+| **QueryDeck** | In-browser SQL workbench using WebAssembly |
+| **Peivand** | Peer-to-peer messenger using WebRTC |
+| **Rasadkhaneh** | Weather dashboard with a Telegram bot |
+| **TypeMaster Pro** | Typing practice with Dari/Pashto support |
+| **Grand Piano** | Synthesizer using the Web Audio API |
+| **Nebula Striker** | Space shooter game |
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:2c5364,100:0f2027&height=100&section=footer" width="100%" /># rohid--c
+<img src="assets/divider.svg" width="100%" alt="" />
+
+## `05` Telemetry
+
+<img src="assets/generated/stats.svg" width="100%" alt="GitHub contributions, repositories, streak and languages" />
+
+<img src="assets/generated/snake.svg" width="100%" alt="Contribution snake animation" />
+
+<img src="assets/divider.svg" width="100%" alt="" />
+
+## `06` Contact
+
+**GitHub:** [@rohid-c](https://github.com/rohid-c)
+
+<!-- Add your own links, then remove these comment markers:
+**LinkedIn:** https://linkedin.com/in/YOUR-HANDLE
+**Email:** you@example.com
+-->
+
+<img src="assets/footer.svg" width="100%" alt="Automate the repeatable. Understand the rest." />
