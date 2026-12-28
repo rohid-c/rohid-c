@@ -30,11 +30,11 @@ jobs:
         uses: Platane/snk/svg-only@v3
         with:
           github_user_name: ${{ github.repository_owner }}
-          outputs: assets/generated/snake.svg?palette=github-dark&color_snake=%2300E5FF
+          outputs: assets/generated/snake.svg?color_snake=%2300E5FF&color_dots=%23171A23,%230b4a55,%23087d8f,%2300b4cc,%2300E5FF
 
       - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/generated
+          git add assets/generated portfolio/assets/data.json
           git diff --cached --quiet || { git commit -m "chore: refresh profile assets"; git push; }

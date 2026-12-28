@@ -1,12 +1,12 @@
-"""Build assets/generated/stats.svg from real GitHub data. Runs inside GitHub Actions."""
-import json, os, sys, urllib.request
+"""Build the profile statistics card and the portfolio data from real GitHub data."""
+import datetime as dt, json, os, sys, urllib.request
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-OUT = Path(__file__).resolve().parent.parent / "assets" / "generated" / "stats.svg"
+ROOT = Path(__file__).resolve().parent.parent
 QUERY = """query($login:String!){user(login:$login){
- repositories(first:100,ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC){totalCount
-  nodes{languages(first:10){edges{size node{name}}}}}
+ repositories(first:100,ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC,orderBy:{field:PUSHED_AT,direction:DESC}){
+  nodes{name pushedAt languages(first:10){edges{size node{name}}}}}
  contributionsCollection{contributionCalendar{totalContributions
   weeks{contributionDays{date contributionCount}}}}}}"""
 
@@ -15,8 +15,7 @@ def streaks(counts):
     for c in counts:
         run = run + 1 if c else 0
         best = max(best, run)
-    # today may still be empty, so it does not break the current streak
-    tail = counts[:-1] if counts and not counts[-1] else counts
+    tail = counts[:-1] if counts and not counts[-1] else counts   # today may still be empty
     cur = 0
     for c in reversed(tail):
         if not c:
@@ -24,41 +23,46 @@ def streaks(counts):
         cur += 1
     return cur, best
 
-def render(user):
-    repos = user["repositories"]
+def collect(user):
     cal = user["contributionsCollection"]["contributionCalendar"]
     days = [d for w in cal["weeks"] for d in w["contributionDays"]]
     cur, best = streaks([d["contributionCount"] for d in days])
-    langs = {}
-    for r in repos["nodes"]:
+    langs, repos = {}, []
+    for r in user["repositories"]["nodes"]:
+        repos.append({"name": r["name"], "pushed": (r["pushedAt"] or "")[:10]})
         for e in r["languages"]["edges"]:
             langs[e["node"]["name"]] = langs.get(e["node"]["name"], 0) + e["size"]
-    total = sum(langs.values())
-    b = '<rect width="900" height="470" rx="14" fill="#111318"/>'
-    def t(x, y, s, size, fill="#E6E9EF", anchor="start"):
-        return (f'<text x="{x}" y="{y}" font-family="Consolas,Menlo,monospace" font-size="{size}" '
+    first = dt.date.fromisoformat(days[0]["date"]) if days else dt.date.today()
+    return {"updated": dt.date.today().isoformat(), "contributions": cal["totalContributions"],
+            "streak": cur, "best": best, "offset": (first.weekday() + 1) % 7,
+            "days": [d["contributionCount"] for d in days], "repos": repos,
+            "languages": sorted(langs.items(), key=lambda kv: -kv[1])}
+
+def card(d):
+    def t(x, y, s, size, fill="#E8EBF2", anchor="start"):
+        return (f'<text x="{x}" y="{y}" font-family="ui-monospace,Consolas,Menlo,monospace" font-size="{size}" '
                 f'fill="{fill}" text-anchor="{anchor}">{escape(str(s))}</text>')
-    cards = [(cal["totalContributions"], "contributions"), (repos["totalCount"], "public repos"),
-             (cur, "day streak"), (best, "best streak")]
-    for i, (v, label) in enumerate(cards):
-        x = 120 + i * 220
-        b += t(x, 68, v, 46, "#00E5FF", "middle") + t(x, 100, label, 19, "#8A93A6", "middle")
-    b += t(30, 150, "activity · last 12 months", 18, "#8A93A6")
-    peak = max([d["contributionCount"] for d in days] + [1])
-    for wi, w in enumerate(cal["weeks"][-53:]):
-        for di, d in enumerate(w["contributionDays"]):
-            c = d["contributionCount"]
-            fill, op = ("#00E5FF", 0.3 + 0.7 * c / peak) if c else ("#1C202A", 1)
-            b += f'<rect x="{30 + wi*16}" y="{166 + di*16}" width="12" height="12" rx="2" fill="{fill}" opacity="{op:.2f}"/>'
-    b += t(30, 320, "most-used languages", 18, "#8A93A6")
-    top = sorted(langs.items(), key=lambda kv: -kv[1])[:5]
-    if not top:
-        b += t(30, 355, "no code detected in public repositories yet", 20)
-    for i, (name, size) in enumerate(top):
-        y = 350 + i * 25
-        b += t(30, y, name, 18) + f'<rect x="220" y="{y-13}" width="{560*size/total:.0f}" height="12" rx="6" fill="#8B5CF6"/>'
-        b += t(870, y, f"{100*size/total:.0f}%", 18, anchor="end")
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470">{b}</svg>\n'
+    b = '<rect width="800" height="520" fill="#08090D"/>'
+    for i, (v, label) in enumerate([(d["contributions"], "contributions"), (len(d["repos"]), "public repos"),
+                                    (d["streak"], "day streak"), (d["best"], "best streak")]):
+        x, y = 30 + (i % 2) * 400, 85 + (i // 2) * 125
+        b += t(x, y, v, 76, "#00E5FF" if i == 0 else "#E8EBF2") + t(x, y + 34, label, 22, "#8B93A7")
+    peak = max(d["days"] + [1])
+    for n, c in enumerate(d["days"]):
+        k = n + d["offset"]
+        fill, op = ("#00E5FF", .3 + .7 * c / peak) if c else ("#171A23", 1)
+        b += f'<rect x="{k//7*14 + 28}" y="{290 + k % 7 * 14}" width="11" height="11" fill="{fill}" opacity="{op:.2f}"/>'
+    total = sum(s for _, s in d["languages"]) or 1
+    x = 30
+    for i, (name, size) in enumerate(d["languages"][:4]):
+        color = ["#00E5FF", "#8B5CF6", "#E8EBF2", "#4B5268"][i]
+        w = 740 * size / sum(s for _, s in d["languages"][:4])
+        b += f'<rect x="{x:.1f}" y="420" width="{w:.1f}" height="10" fill="{color}"/>'
+        b += f'<rect x="{30 + i*190}" y="458" width="12" height="12" fill="{color}"/>'
+        b += t(50 + i * 190, 470, f"{name[:10]} {100*size/total:.0f}%", 19)
+        x += w
+    b += t(30, 505, f'updated {d["updated"]}', 16, "#8B93A7")
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520">{b}</svg>\n'
 
 def main():
     req = urllib.request.Request(
@@ -68,9 +72,10 @@ def main():
     with urllib.request.urlopen(req, timeout=30) as res:
         data = json.load(res)
     if data.get("errors") or not data.get("data", {}).get("user"):
-        sys.exit(f"GraphQL error: {data.get('errors')}")   # keeps the previous SVG
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(render(data["data"]["user"]), encoding="utf-8")
+        sys.exit(f"GraphQL error: {data.get('errors')}")   # keeps the previous files
+    d = collect(data["data"]["user"])
+    (ROOT / "assets/generated/stats.svg").write_text(card(d), encoding="utf-8")
+    (ROOT / "portfolio/assets/data.json").write_text(json.dumps(d) + "\n", encoding="utf-8")
 
 if __name__ == "__main__":
     main()
